@@ -125,3 +125,19 @@ Where:
   * If the CSV file is corrupted or contains malformed rows, handle the exception gracefully without crashing and log/skip invalid rows.
 * **Pending Timers:** Always cancel any scheduled Tkinter `after(...)` mismatch callback when clicking **Restart**, **Back**, or **Main Menu**, or when closing the window.
 * **Only Completed Games Saved:** Incomplete, restarted, or exited games are never written to the leaderboard.
+
+5. Planned Architecture (OOP & Separation of Concerns)
+
+To keep the core logic executable and testable independently of Tkinter:
+
+models/ — Card, Difficulty, GameState, LeaderboardEntry
+
+core/ — Board, GameEngine (matches, streaks, attempts, timer state, completion detection), Scoring
+
+storage/ — LeaderboardRepository (CSV read/write, validation, sorting/filtering)
+
+gui/ — Tkinter screens (HomeView, AboutView, SetupView, GameView, ResultsView), ArcanaModal, and persistent top-right mute control
+
+audio/ — AudioManager (BGM/SFX playback and mute toggle)
+
+main.py — Application entry point
