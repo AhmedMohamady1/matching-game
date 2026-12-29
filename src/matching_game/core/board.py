@@ -1,8 +1,10 @@
-from matching_game.core.models import Card, Difficulty
 from pathlib import Path
 import numpy as np
 import random
 import math
+
+from matching_game.core.models import Card, Difficulty
+import config
 
 def load_cards(cards_dir: str) -> list[Card]:
     folder = Path(cards_dir)
@@ -17,9 +19,9 @@ def load_cards(cards_dir: str) -> list[Card]:
     cards.sort(key=lambda card: card.number)
     return cards
 
-def generate_board(difficulty: Difficulty):
+def generate_board(difficulty: Difficulty) -> list[list[Card]]:
     rows, cols = difficulty.rows, difficulty.cols
-    cards_to_choose_from = load_cards("assets/images/cards")
+    cards_to_choose_from = load_cards(config.cards_dir)
 
     board = []
 
@@ -29,7 +31,7 @@ def generate_board(difficulty: Difficulty):
         cards_to_choose_from.remove(pick)
 
     random.shuffle(board)
-    board = np.array(board).reshape(rows, cols)
+    board = np.array(board).reshape(rows, cols).tolist()
 
     return board
 
