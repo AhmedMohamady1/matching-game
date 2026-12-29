@@ -2,6 +2,7 @@ from matching_game.core.models import Card, Difficulty
 from pathlib import Path
 import numpy as np
 import random
+import math
 
 def load_cards(cards_dir: str) -> list[Card]:
     folder = Path(cards_dir)
@@ -16,7 +17,7 @@ def load_cards(cards_dir: str) -> list[Card]:
     cards.sort(key=lambda card: card.number)
     return cards
 
-def generate_board(difficulty):
+def generate_board(difficulty: Difficulty):
     rows, cols = difficulty.rows, difficulty.cols
     cards_to_choose_from = load_cards("assets/images/cards")
 
@@ -32,8 +33,11 @@ def generate_board(difficulty):
 
     return board
 
-def apply_match_score(score, streak):
+def apply_match_score(score: int, streak: int):
     return (score + 1 + streak, streak + 1)
 
-def apply_mismatch_score(score):
+def apply_mismatch_score(score: int):
     return (score - 1, 0)
+
+def calculate_final_score(score: int, difficulty: Difficulty, elapsed_time: int):
+    return round(score * difficulty.multiplier *  math.pow(0.9, elapsed_time / 60))
