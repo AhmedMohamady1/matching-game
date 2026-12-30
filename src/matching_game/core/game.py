@@ -27,19 +27,8 @@ class MemoryGame:
         if card_1.number == card_2.number:
             card_1.card_state = CardState.MATCHED
             card_2.card_state = CardState.MATCHED
-            self.apply_match_score()
+            self.score, self.streak = apply_match_score(self.score, self.streak)
         else:
             card_1.card_state = CardState.HIDDEN
             card_2.card_state = CardState.HIDDEN
-            self.apply_mismatch_score()
-        
-    def apply_match_score(self):
-        self.score += 1 + self.streak
-        self.streak = self.streak + 1
-
-    def apply_mismatch_score(self):
-        self.score -= 1
-        self.streak = 0
-
-    def calculate_final_score(self):
-        return round(self.score * self.difficulty.multiplier * math.pow(0.9, self.elapsed_time / 60))
+            self.score, self.streak = apply_mismatch_score(self.score, self.streak)
