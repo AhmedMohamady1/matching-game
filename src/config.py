@@ -1,9 +1,9 @@
 import re
 
-cards_dir = "assets/images/cards"
-card_back = "assets/images/card_back.webp"
-bgm = "assets/audio/bgm/Beneath the Mask -instrumental version-.mp3"
-sfx_dir = "assets/audio/sfx"
-name_pattern = re.compile(r"^[A-Za-z0-9 ]+$")
-data = "data/player_runs.csv"
-leaderboard_headers = ["name", "score", "difficulty", "time_seconds", "attempts", "timestamp",]
+CARDS_DIR = "assets/images/cards"
+CARDS_BACK_PATH = "assets/images/card_back.webp"
+BGM_PATH = "assets/audio/bgm/Beneath the Mask -instrumental version-.mp3"
+SFX_PATH = "assets/audio/sfx"
+NAME_PATTERN = re.compile(r"^[A-Za-z0-9 ]+$")
+LEADERBOARD_PATH = "data/leaderboard.csv"
+LEADERBOARD_HEADERS = ["name", "score", "difficulty", "time_seconds", "attempts", "timestamp"]

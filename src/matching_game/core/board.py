@@ -21,7 +21,7 @@ def load_cards(cards_dir: str) -> list[Card]:
 
 def generate_board(difficulty: Difficulty) -> list[list[Card]]:
     rows, cols = difficulty.rows, difficulty.cols
-    cards_to_choose_from = load_cards(config.cards_dir)
+    cards_to_choose_from = load_cards(config.CARDS_DIR)
 
     board = []
 

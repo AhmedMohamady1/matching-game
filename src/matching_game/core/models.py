@@ -43,6 +43,6 @@ def validate_player_name(raw_name: str) -> tuple[bool, str]:
     cleaned = raw_name.strip()
     if not cleaned:
         return False, "Player name cannot be empty."
-    if not config.name_pattern.match(cleaned):
+    if not config.NAME_PATTERN.match(cleaned):
         return False, "Use only letters, numbers, and spaces."
     return True, cleaned

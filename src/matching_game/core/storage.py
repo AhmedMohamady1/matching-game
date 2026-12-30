@@ -11,12 +11,12 @@ def ensure_csv(path: Path) -> None:
         with path.open("r", newline="", encoding="utf-8") as f:
             first_row = next(csv.reader(f), None)
 
-    if first_row != config.leaderboard_headers:
+    if first_row != config.LEADERBOARD_HEADERS:
         with path.open("w", newline="", encoding="utf-8") as f:
-            csv.writer(f).writerow(config.leaderboard_headers)
+            csv.writer(f).writerow(config.LEADERBOARD_HEADERS)
 
 def write_player_run(entry: LeaderboardEntry):
-    path = Path(config.data)
+    path = Path(config.LEADERBOARD_PATH)
     ensure_csv(path)
 
     with path.open("w", newline="", encoding="utf-8") as f:
