@@ -32,3 +32,4 @@ class MemoryGame:
             card_1.card_state = CardState.HIDDEN
             card_2.card_state = CardState.HIDDEN
             self.score, self.streak = apply_mismatch_score(self.score, self.streak)
+        self.attempts += 1

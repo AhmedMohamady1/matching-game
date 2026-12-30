@@ -25,7 +25,7 @@ def generate_board(difficulty: Difficulty) -> list[list[Card]]:
 
     board = []
 
-    for _ in range(rows * cols // 2):
+    for _ in range(difficulty.pairs):
         pick = random.choice(cards_to_choose_from)
         board.extend([pick] * 2)
         cards_to_choose_from.remove(pick)
