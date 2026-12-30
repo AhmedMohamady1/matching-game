@@ -1,7 +1,6 @@
 from pathlib import Path
 import numpy as np
 import random
-import math
 
 from matching_game.core.models import Card, Difficulty
 import config
@@ -25,7 +24,7 @@ def generate_board(difficulty: Difficulty) -> list[list[Card]]:
 
     board = []
 
-    for i in range(rows * cols // 2):
+    for _ in range(rows * cols // 2):
         pick = random.choice(cards_to_choose_from)
         board.extend([pick] * 2)
         cards_to_choose_from.remove(pick)

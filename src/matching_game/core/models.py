@@ -9,11 +9,14 @@ class Difficulty(Enum):
         self.rows = rows
         self.cols = cols
         self.multiplier = multiplier
-
+class CardState(Enum):
+    HIDDEN = "hidden"
+    REVEALED = "revealed"
+    MATCHED = "matched"
 class Card:
-    def __init__(self, number: int, name: str, image_path: str, state=0, seen=False) -> None:
+    def __init__(self, number: int, name: str, image_path: str, state=CardState.HIDDEN, seen=False) -> None:
         self.number = number
         self.name = name
         self.image_path = image_path
-        self.card_state = state # 0 Hidden, 1 Revealed, 2 Matched
+        self.card_state = state
         self.seen = seen
