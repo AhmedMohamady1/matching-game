@@ -181,7 +181,7 @@ def play_game(player_name: str, difficulty: Difficulty) -> None:
 
 
 def main() -> None:
-    print("=== Persona 5 Royal: Memory Match (CLI) ===")
+    print("=== Persona: Memory Match (CLI) ===")
     while True:
         print("\n1. New Game\n2. Leaderboard\n3. Exit")
         choice = input("Choice: ").strip()
