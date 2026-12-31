@@ -31,6 +31,7 @@ class AboutView(tk.Frame):
     SIZE_SMALL = 10
 
     def __init__(self, master: tk.Misc, app: App) -> None:
+        """Initialize the About & Rules view and register scroll handlers."""
         super().__init__(master, bg=COLORS["bg"])
         self.app = app
         self._photos: list[object] = []
@@ -43,6 +44,7 @@ class AboutView(tk.Frame):
         self._bind_scroll_events()
 
     def _build_ui(self) -> None:
+        """Build the header, auto-scrolling canvas host, and all content sections."""
         # Fixed header (matching HomeView / SetupView scale)
         header = tk.Frame(self, bg=COLORS["bg"], padx=self.PAGE_PAD_X, pady=8)
         header.pack(fill="x", side="top")
@@ -103,6 +105,7 @@ class AboutView(tk.Frame):
         self._build_credits(self._content)
 
     def _bind_scroll_events(self) -> None:
+        """Bind global trackpad and mouse-wheel scroll events for this screen."""
         # Global bindings so trackpad/wheel works anywhere over the view, cleaned up on exit
         self.bind_all("<TouchpadScroll>", self._on_touchpad_scroll, add="+")
         self.bind_all("<MouseWheel>", self._on_mousewheel, add="+")
@@ -125,6 +128,7 @@ class AboutView(tk.Frame):
         self._wheel_bindings.clear()
 
     def _section_heading(self, parent: tk.Misc, text: str, top_pad: int = 16) -> None:
+        """Pack a styled gold section heading with consistent vertical spacing."""
         tk.Label(
             parent,
             text=text,
@@ -141,6 +145,7 @@ class AboutView(tk.Frame):
         border_color: str,
         fallback: str,
     ) -> tk.Frame:
+        """Render a bordered card thumbnail (or text fallback) for visual rules."""
         frame = tk.Frame(
             parent,
             bg=COLORS["bg"],
@@ -166,6 +171,7 @@ class AboutView(tk.Frame):
         return frame
 
     def _build_how_to_play(self, parent: tk.Misc) -> None:
+        """Build the How to Play intro and three illustrated flip/match/mismatch examples."""
         self._section_heading(parent, "How to Play", top_pad=4)
 
         tk.Label(
@@ -242,6 +248,7 @@ class AboutView(tk.Frame):
             ).pack(anchor="w")
 
     def _build_reference_tables(self, parent: tk.Misc) -> None:
+        """Build compact side-by-side Tracker and Boards reference tables."""
         tables = tk.Frame(parent, bg=COLORS["bg"])
         tables.pack(fill="x", pady=(16, 0))
         tables.columnconfigure(0, weight=1, uniform="ref")
@@ -343,6 +350,7 @@ class AboutView(tk.Frame):
                 ).grid(row=r, column=c, sticky="w", pady=3)
 
     def _build_scoring(self, parent: tk.Misc) -> None:
+        """Build the streak summary line and collapsible final score formula panel."""
         self._section_heading(parent, "Scoring", top_pad=16)
 
         tk.Label(
@@ -463,6 +471,7 @@ class AboutView(tk.Frame):
         ).pack(anchor="w")
 
     def _build_credits(self, parent: tk.Misc) -> None:
+        """Build the attribution, GitHub link, and tech stack footer section."""
         self._section_heading(parent, "Credits", top_pad=16)
 
         row = tk.Frame(parent, bg=COLORS["bg"])
@@ -500,6 +509,7 @@ class AboutView(tk.Frame):
         ).pack(fill="x", pady=(2, 12))
 
     def _toggle_formula(self, _event: tk.Event | None = None) -> None:
+        """Expand or collapse the final score formula and update scroll visibility."""
         self.app.audio.play_sfx("picking_card")
         self._formula_open = not self._formula_open
         if self._formula_open:
@@ -512,10 +522,12 @@ class AboutView(tk.Frame):
         self.after_idle(self._update_scroll_state)
 
     def _on_canvas_resize(self, event: tk.Event) -> None:
+        """Keep the inner content frame matched to the canvas viewport width."""
         self._canvas.itemconfigure(self._window_id, width=event.width)
         self._update_scroll_state()
 
     def _update_scroll_state(self, _event: tk.Event | None = None) -> None:
+        """Update canvas scrollregion and show/hide the scrollbar based on overflow."""
         bbox = self._canvas.bbox("all")
         if bbox is None:
             return
@@ -533,11 +545,13 @@ class AboutView(tk.Frame):
             self._scrollbar_visible = False
 
     def _scroll_pixels(self, pixels: int) -> None:
+        """Scroll the canvas vertically by `pixels` when content overflows."""
         if not self._can_scroll or pixels == 0:
             return
         self._canvas.yview_scroll(pixels, "units")
 
     def _on_touchpad_scroll(self, event: tk.Event) -> str | None:
+        """Handle macOS Tk 9 precise two-finger trackpad scroll events."""
         if not self._can_scroll:
             return None
         try:
@@ -553,6 +567,7 @@ class AboutView(tk.Frame):
         return None
 
     def _on_mousewheel(self, event: tk.Event) -> str | None:
+        """Handle mouse-wheel scrolling across macOS and Windows delta scales."""
         if not self._can_scroll:
             return None
         delta = getattr(event, "delta", 0)
@@ -566,17 +581,20 @@ class AboutView(tk.Frame):
         return "break"
 
     def _on_linux_scroll_up(self, _event: tk.Event) -> str | None:
+        """Handle X11 scroll-up (`Button-4`) events on Linux."""
         if not self._can_scroll:
             return None
         self._scroll_pixels(-36)
         return "break"
 
     def _on_linux_scroll_down(self, _event: tk.Event) -> str | None:
+        """Handle X11 scroll-down (`Button-5`) events on Linux."""
         if not self._can_scroll:
             return None
         self._scroll_pixels(36)
         return "break"
 
     def _on_back(self) -> None:
+        """Return to the Home screen."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_home()

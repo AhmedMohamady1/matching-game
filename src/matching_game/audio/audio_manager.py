@@ -13,6 +13,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
 
 def _resolve_path(path_str: str) -> Path:
+    """Resolve an audio asset path from CWD, falling back to the repository root."""
     path = Path(path_str)
     if path.exists():
         return path
@@ -27,6 +28,7 @@ class AudioManager:
     SFX_VOLUME = 0.65
 
     def __init__(self, muted: bool = False) -> None:
+        """Initialize the audio manager and safely set up the pygame mixer."""
         self.muted = muted
         self._mixer = None
         self._pygame_error: tuple[type[BaseException], ...] = (OSError, RuntimeError)
@@ -38,9 +40,11 @@ class AudioManager:
 
     @property
     def available(self) -> bool:
+        """Return `True` if the audio mixer initialized successfully."""
         return self._available
 
     def _init_audio(self) -> None:
+        """Initialize `pygame.mixer` and load SFX/BGM assets with graceful fallback."""
         try:
             import pygame
 
@@ -63,6 +67,7 @@ class AudioManager:
         self._load_bgm()
 
     def _load_sfx(self) -> None:
+        """Preload all WAV sound effects from the configured SFX directory."""
         if not self._available or self._mixer is None:
             return
         sfx_dir = _resolve_path(config.SFX_PATH)
@@ -79,6 +84,7 @@ class AudioManager:
                 logger.warning("Failed to load SFX '%s': %s", wav_path.name, exc)
 
     def _load_bgm(self) -> None:
+        """Load the configured background music track and apply initial volume."""
         if not self._available or self._mixer is None:
             return
         bgm_path = _resolve_path(config.BGM_PATH)
@@ -94,6 +100,7 @@ class AudioManager:
             logger.warning("Failed to load BGM '%s': %s", bgm_path.name, exc)
 
     def play_bgm(self, loop: bool = True) -> None:
+        """Start playing background music, pausing immediately if currently muted."""
         if not self._available or self._mixer is None or not self._bgm_loaded:
             return
         try:
@@ -107,6 +114,7 @@ class AudioManager:
             logger.warning("Failed to play BGM: %s", exc)
 
     def stop_bgm(self) -> None:
+        """Stop background music playback and reset the started flag."""
         if not self._available or self._mixer is None:
             return
         try:
@@ -116,6 +124,7 @@ class AudioManager:
             logger.warning("Failed to stop BGM: %s", exc)
 
     def play_sfx(self, name: str) -> None:
+        """Play a preloaded sound effect by stem name when audio is unmuted."""
         if self.muted or not self._available:
             return
         sound = self._sounds.get(name)
@@ -127,6 +136,7 @@ class AudioManager:
             logger.warning("Failed to play SFX '%s': %s", name, exc)
 
     def set_muted(self, muted: bool) -> None:
+        """Mute or unmute both BGM and SFX playback."""
         self.muted = muted
         if not self._available or self._mixer is None:
             return
@@ -145,10 +155,12 @@ class AudioManager:
             logger.warning("Failed to update mute state: %s", exc)
 
     def toggle_mute(self) -> bool:
+        """Toggle the global mute state and return the new muted boolean."""
         self.set_muted(not self.muted)
         return self.muted
 
     def shutdown(self) -> None:
+        """Stop all audio playback, quit the mixer, and clear loaded resources."""
         if not self._available or self._mixer is None:
             return
         try:

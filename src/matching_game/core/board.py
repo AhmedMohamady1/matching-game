@@ -6,6 +6,7 @@ from matching_game.core.models import Card, Difficulty
 import config
 
 def load_cards(cards_dir: str) -> list[Card]:
+    """Load all Major Arcana WebP images from `cards_dir` sorted by card number."""
     folder = Path(cards_dir)
     cards = []
 
@@ -19,6 +20,7 @@ def load_cards(cards_dir: str) -> list[Card]:
     return cards
 
 def generate_board(difficulty: Difficulty) -> list[list[Card]]:
+    """Build a shuffled 2D grid of unique paired `Card` objects for `difficulty`."""
     rows, cols = difficulty.rows, difficulty.cols
     cards_to_choose_from = load_cards(config.CARDS_DIR)
 

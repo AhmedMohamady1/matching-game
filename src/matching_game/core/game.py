@@ -6,6 +6,7 @@ from matching_game.core.models import CardState, Difficulty, Card, LeaderboardEn
 
 class MemoryGame:
     def __init__(self, difficulty: Difficulty) -> None:
+        """Initialize a new memory match session with a shuffled board and zeroed stats."""
         self.difficulty = difficulty
         self.board = generate_board(difficulty)
         self.attempts = 0
@@ -20,9 +21,11 @@ class MemoryGame:
 
     @property
     def remaining_pairs(self) -> int:
+        """Return how many unmatched pairs remain on the board."""
         return self.difficulty.pairs - self.matched_pairs
 
     def flip_card(self, x_pos: int, y_pos: int) -> bool:
+        """Reveal a hidden card at `(x_pos, y_pos)`, starting the timer on first flip."""
         if self.is_won or len(self.revealed_cards) > 1:
             return False
         
@@ -43,23 +46,28 @@ class MemoryGame:
         return True
 
     def apply_match_score(self):
+        """Award `1 + streak` points for a match and increment the active streak."""
         self.score += 1 + self.streak
         self.streak += 1
 
     def apply_mismatch_score(self):
+        """Deduct 1 point (floored at 0) for a mismatch and reset the streak to 0."""
         self.score = max(0, self.score - 1)
         self.streak = 0
 
     def calculate_final_score(self):
+        """Compute the rounded final score using difficulty multiplier and time decay."""
         return round(self.score * self.difficulty.multiplier * math.pow(0.9, self.elapsed_time / 60))
     
     def match_cards(self):
+        """Record a matched pair and mark the game won when all pairs are found."""
         self.matched_pairs += 1
         if self.matched_pairs == self.difficulty.pairs:
             self.is_won = True
             self.end_time = time.monotonic()
         
     def check_cards(self, card_1: Card, card_2: Card):
+        """Compare two revealed cards, update states/score/tracker, and increment attempts."""
         if self.is_won or card_1 is card_2:
             return None
         if card_1.number == card_2.number:
@@ -77,12 +85,14 @@ class MemoryGame:
 
     @property
     def elapsed_time(self) -> float:
+        """Return elapsed play seconds from first flip until win (or current time)."""
         if self.start_time is None:
             return 0.0
         end = self.end_time if self.end_time is not None else time.monotonic()
         return end - self.start_time
     
     def build_entry(self, player_name: str) -> LeaderboardEntry | None:
+        """Build a `LeaderboardEntry` if the game is won, otherwise return `None`."""
         if self.is_won:
             entry = LeaderboardEntry(
                 name=player_name,
@@ -97,6 +107,7 @@ class MemoryGame:
             return None
 
     def reset(self):
+        """Reshuffle the board and reset all stats, tracker entries, and timer state."""
         self.board = generate_board(self.difficulty)
         self.attempts = 0
         self.streak = 0

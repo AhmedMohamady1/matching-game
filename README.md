@@ -17,7 +17,6 @@ Players uncover pairs of the 22 Major Arcana tarot cards across three difficulty
 - [Installation](#installation)
 - [Running the Application](#running-the-application)
 - [Verification & Testing](#verification--testing)
-- [Screenshots](#screenshots)
 - [Credits & Disclaimer](#credits--disclaimer)
 
 ---
@@ -30,10 +29,15 @@ Players uncover pairs of the 22 Major Arcana tarot cards across three difficulty
   - **Game Board:** Top Arcana tracker (`??` unseen → dimmed seen → lit matched), live HUD stats (`Matched`, `Remaining`, `Attempts`, `Score`, `Streak`, `Time`), responsive card grid, mismatch lock delay, and `Restart` / `Back` / `Main Menu` controls.
   - **Results:** Run summary with player name, final score, difficulty, completion time, total attempts, difficulty rank, overall rank, and `Play Again` / `Change Difficulty` / `Main Menu` actions.
   - **About & Rules:** Visual card examples, compact Tracker and Boards tables, scoring explanation with a collapsible formula breakdown, credits, and repository link.
+
+![Home Screen and Leaderboard](docs/screenshots/home.png)
+
 - **Three Difficulty Levels:**
   - **Easy:** `3 × 4` grid (6 pairs) — `×1` score multiplier
   - **Medium:** `4 × 4` grid (8 pairs) — `×2` score multiplier
   - **Hard:** `4 × 6` grid (12 pairs) — `×3` score multiplier
+
+![Game Setup and Difficulty Selection](docs/screenshots/setup.png)
 - **Audio & Global Mute:** Looping background music and sound effects for card selection, flipping, matches, mismatches, and victory, controlled by a persistent top-right **Audio: On / Off** button on every screen. Audio initializes gracefully and falls back to silent mode if no audio device is available.
 - **Persistent CSV Leaderboard:** Completed runs are stored in `data/leaderboard.csv` and ranked by:
   1. Score (highest first)
@@ -62,6 +66,8 @@ Players uncover pairs of the 22 Major Arcana tarot cards across three difficulty
 | GR11 | Only completed games are written to `data/leaderboard.csv`. |
 | GR12 | Further gameplay actions are blocked once `is_won` is `True`. |
 | GR13 | The elapsed timer starts strictly on the first valid card flip. |
+
+![About and Rules Screen](docs/screenshots/about.png)
 
 ---
 
@@ -102,6 +108,8 @@ $$\text{Final Score} = \text{round}\!\left(\max(0,\ \text{Play Score}) \times M 
 | Easy (`1`) | `12` | `90s` (`1.5 min`) | `round(12 × 1 × 0.9^1.5)` = `round(10.25)` | **`10`** |
 | Hard (`3`) | `20` | `120s` (`2.0 min`) | `round(20 × 3 × 0.9^2.0)` = `round(48.60)` | **`49`** |
 | Any | `0` | Any | `round(0 × M × 0.9^(t/60))` | **`0`** |
+
+![Run Complete Results Screen](docs/screenshots/results.png)
 
 ---
 
@@ -208,9 +216,116 @@ Below are the key architectural trade-offs documented for the project.
 
 ## Architecture Diagram
 
-A rendered UML class diagram is available at [docs/uml-diagram.png](docs/uml-diagram.png), and the editable Mermaid source is in [docs/uml_class_diagram_mermaid.md](docs/uml_class_diagram_mermaid.md).
+Editable Mermaid source: [docs/uml_class_diagram_mermaid.md](docs/uml_class_diagram_mermaid.md) (rendered PNG also available at [docs/uml-diagram.png](docs/uml-diagram.png)).
 
-![UML Class Diagram](docs/uml-diagram.png)
+```mermaid
+classDiagram
+    direction TB
+
+    class Difficulty {
+        <<enum>>
+        EASY / MEDIUM / HARD
+        +rows, cols, multiplier
+        +pairs() int
+    }
+
+    class CardState {
+        <<enum>>
+        HIDDEN
+        REVEALED
+        MATCHED
+    }
+
+    class Card {
+        +int number
+        +str name
+        +str image_path
+        +CardState card_state
+    }
+
+    class LeaderboardEntry {
+        +str name
+        +int score
+        +Difficulty difficulty
+        +float time_seconds
+        +int attempts
+        +to_list() list
+    }
+
+    class MemoryGame {
+        +Difficulty difficulty
+        +list~list~Card~~ board
+        +int score, streak, attempts
+        +bool is_won
+        +dict cards_tracker
+        +flip_card(x, y) bool
+        +check_cards(c1, c2)
+        +calculate_final_score() int
+        +build_entry(name) LeaderboardEntry
+        +reset()
+    }
+
+    class Storage {
+        <<core/storage.py>>
+        +write_player_run(entry)
+        +read_leaderboard(difficulty, limit) list
+    }
+
+    class AudioManager {
+        +bool muted
+        +play_bgm()
+        +play_sfx(name)
+        +toggle_mute() bool
+    }
+
+    class CLI {
+        <<cli/cli.py>>
+        +play_game(name, difficulty)
+        +main()
+    }
+
+    class App {
+        <<tk.Tk>>
+        +AudioManager audio
+        +show_home()
+        +show_about()
+        +show_setup()
+        +start_game(name, difficulty)
+        +show_results(entry)
+    }
+
+    class HomeView
+    class AboutView
+    class SetupView
+    class ArcanaModal
+    class GameView
+    class ResultsView
+
+    Card --> CardState
+    LeaderboardEntry --> Difficulty
+    MemoryGame --> Difficulty
+    MemoryGame *-- Card
+    MemoryGame ..> LeaderboardEntry : builds
+    Storage ..> LeaderboardEntry : persists
+
+    CLI --> MemoryGame
+    CLI ..> Storage
+
+    App *-- AudioManager
+    App --> HomeView
+    App --> AboutView
+    App --> SetupView
+    App --> GameView
+    App --> ResultsView
+
+    HomeView ..> Storage : reads top 10
+    SetupView ..> ArcanaModal : opens
+    SetupView ..> Storage : checks player
+    GameView --> MemoryGame
+    ResultsView ..> Storage : saves run
+```
+
+> Shared utility modules (`src/config.py`, `core/board.py`, `core/models.validate_player_name`, `gui/theme.py`, and `main.py`) are omitted from the diagram edges to keep it readable.
 
 ---
 
@@ -294,22 +409,6 @@ uv run pytest
 - **Timer cancellation:** Click **Restart**, **Back**, and **Main Menu** during an active mismatch delay and confirm no stale flip-back or crash occurs.
 - **Leaderboard persistence:** Confirm completed runs survive app restarts, incomplete/restarted runs are never written, and deleting or corrupting `data/leaderboard.csv` recovers cleanly without crashing.
 - **Shuffle check:** Verify repeated calls to `generate_board()` produce exact pairs, distinct `Card` object instances, and varied layouts.
-
----
-
-## Screenshots
-
-### Home & Leaderboard
-![Home Screen and Leaderboard](docs/screenshots/home.png)
-
-### Game Setup
-![Game Setup Screen](docs/screenshots/setup.png)
-
-### Results
-![Run Complete Results Screen](docs/screenshots/results.png)
-
-### About & Rules
-![About and Rules Screen](docs/screenshots/about.png)
 
 ---
 

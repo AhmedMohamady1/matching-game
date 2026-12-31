@@ -31,6 +31,7 @@ class SetupView(tk.Frame):
         initial_name: str = "",
         initial_difficulty: Difficulty = Difficulty.EASY,
     ) -> None:
+        """Initialize the setup view with optional pre-filled name and difficulty."""
         super().__init__(master, bg=COLORS["bg"])
         self.app = app
         self._selected_difficulty: Difficulty = initial_difficulty
@@ -44,10 +45,12 @@ class SetupView(tk.Frame):
         self._name_entry.focus_set()
 
     def _load_existing_players(self) -> set[str]:
+        """Return lowercase names of all players present in the leaderboard CSV."""
         entries = read_leaderboard(difficulty=None, limit=None)
         return {entry.name.strip().lower() for entry in entries}
 
     def _build_ui(self) -> None:
+        """Build the player name field, difficulty selector cards, and actions."""
         outer = tk.Frame(self, bg=COLORS["bg"])
         outer.pack(fill="both", expand=True, padx=36, pady=18)
 
@@ -196,6 +199,7 @@ class SetupView(tk.Frame):
     def _build_difficulty_card(
         self, parent: tk.Misc, diff: Difficulty, col: int, padx: tuple[int, int]
     ) -> None:
+        """Build one clickable difficulty card containing a visual board preview."""
         card = tk.Frame(
             parent,
             bg=COLORS["surface_alt"],
@@ -265,11 +269,13 @@ class SetupView(tk.Frame):
             widget.bind("<Button-1>", lambda _e, d=diff: self._select_difficulty(d))
 
     def _select_difficulty(self, difficulty: Difficulty) -> None:
+        """Select a difficulty option, play click audio, and refresh card highlights."""
         self._selected_difficulty = difficulty
         self.app.audio.play_sfx("picking_card")
         self._update_difficulty_cards()
 
     def _update_difficulty_cards(self) -> None:
+        """Style the selected difficulty card and its preview tiles as active."""
         for diff, widgets in self._diff_cards.items():
             selected = diff == self._selected_difficulty
             bg = "#1D2F5E" if selected else COLORS["surface_alt"]
@@ -288,6 +294,7 @@ class SetupView(tk.Frame):
                 tile.configure(bg=tile_bg, highlightbackground=tile_border)
 
     def _validate_name_live(self) -> tuple[bool, str]:
+        """Validate the current name input and show new/existing/error status inline."""
         raw = self._name_var.get()
         if not raw.strip():
             self._status_label.configure(text="", fg=COLORS["text_muted"])
@@ -309,10 +316,12 @@ class SetupView(tk.Frame):
         return True, result
 
     def _on_check_cards(self) -> None:
+        """Open the modal reference displaying all 22 Major Arcana cards."""
         self.app.audio.play_sfx("picking_card")
         ArcanaModal(self.winfo_toplevel(), app=self.app)
 
     def _on_start(self) -> None:
+        """Validate the player name and start the game with the chosen difficulty."""
         valid, result = validate_player_name(self._name_var.get())
         if not valid:
             self.app.audio.play_sfx("mismatch")
@@ -325,5 +334,6 @@ class SetupView(tk.Frame):
         self.app.start_game(result, self._selected_difficulty)
 
     def _on_back(self) -> None:
+        """Return to the Home screen."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_home()

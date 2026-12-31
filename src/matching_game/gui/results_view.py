@@ -24,6 +24,7 @@ class ResultsView(tk.Frame):
         entry: LeaderboardEntry,
         save_run: bool = True,
     ) -> None:
+        """Optionally persist `entry`, compute ranks, and build the Results screen."""
         super().__init__(master, bg=COLORS["bg"])
         self.app = app
         self.entry = entry
@@ -38,12 +39,14 @@ class ResultsView(tk.Frame):
         self._build_ui()
 
     def _save_once(self) -> None:
+        """Write this completed run to the leaderboard CSV at most once."""
         if self._saved:
             return
         write_player_run(self.entry)
         self._saved = True
 
     def _find_rank(self, difficulty_only: bool) -> tuple[int | None, int]:
+        """Locate this run's rank and total entries within its difficulty or overall."""
         diff = self.entry.difficulty if difficulty_only else None
         entries = read_leaderboard(difficulty=diff, limit=None)
         total = len(entries)
@@ -59,6 +62,7 @@ class ResultsView(tk.Frame):
         return None, total
 
     def _build_ui(self) -> None:
+        """Construct the completion summary card, score banner, stat tiles, and buttons."""
         outer = tk.Frame(self, bg=COLORS["bg"])
         outer.place(relx=0.5, rely=0.5, anchor="center")
 
@@ -226,10 +230,12 @@ class ResultsView(tk.Frame):
         ).pack(side="left", expand=True, fill="x", padx=(8, 0))
 
     def _on_play_again(self) -> None:
+        """Start a new game keeping the same player name and difficulty."""
         self.app.audio.play_sfx("cards_flipping")
         self.app.start_game(self.entry.name, self.entry.difficulty)
 
     def _on_change_difficulty(self) -> None:
+        """Return to Game Setup with the name field cleared and difficulty selected."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_setup(
             initial_name="",
@@ -237,5 +243,6 @@ class ResultsView(tk.Frame):
         )
 
     def _on_main_menu(self) -> None:
+        """Return to the Home screen."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_home()

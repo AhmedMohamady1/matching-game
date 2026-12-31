@@ -34,6 +34,7 @@ class ArcanaModal(tk.Toplevel):
     MARGIN = 16
 
     def __init__(self, parent: tk.Misc, app: App) -> None:
+        """Open a centered modal window displaying the 22 Major Arcana cards."""
         super().__init__(parent)
         self.app = app
         self._photos: list[object] = []
@@ -57,6 +58,7 @@ class ArcanaModal(tk.Toplevel):
         self.focus_set()
 
     def _build_ui(self) -> None:
+        """Build the modal header and draw all 22 cards onto a scrollable canvas."""
         header = tk.Frame(
             self,
             bg=COLORS["surface"],
@@ -202,10 +204,12 @@ class ArcanaModal(tk.Toplevel):
             target.bind("<Button-5>", lambda _e: self._scroll_pixels(40))
 
     def _scroll_pixels(self, pixels: int) -> None:
+        """Scroll the reference canvas vertically by `pixels`."""
         if self._canvas is not None and pixels != 0:
             self._canvas.yview_scroll(pixels, "units")
 
     def _on_touchpad_scroll(self, event: tk.Event) -> str:
+        """Handle macOS Tk 9 precise two-finger trackpad scroll events."""
         try:
             _dx, dy = self.tk.splitlist(
                 self.tk.call("tk::PreciseScrollDeltas", event.delta)
@@ -218,6 +222,7 @@ class ArcanaModal(tk.Toplevel):
         return "break"
 
     def _on_mousewheel(self, event: tk.Event) -> str:
+        """Handle mouse-wheel scrolling across macOS and Windows delta scales."""
         delta = getattr(event, "delta", 0)
         if delta == 0:
             return "break"
@@ -229,6 +234,7 @@ class ArcanaModal(tk.Toplevel):
         return "break"
 
     def _on_close(self) -> None:
+        """Release modal grab and close the compendium dialog."""
         self.app.audio.play_sfx("picking_card")
         self.grab_release()
         self.destroy()

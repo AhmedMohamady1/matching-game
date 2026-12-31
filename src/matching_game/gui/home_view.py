@@ -31,6 +31,7 @@ class HomeView(tk.Frame):
     )
 
     def __init__(self, master: tk.Misc, app: App) -> None:
+        """Build the Home view and populate the initial top-10 leaderboard."""
         super().__init__(master, bg=COLORS["bg"])
         self.app = app
         self._filter_var = tk.StringVar(value="ALL")
@@ -41,6 +42,7 @@ class HomeView(tk.Frame):
         self.refresh_leaderboard()
 
     def _build_ui(self) -> None:
+        """Construct the navigation menu column and filterable leaderboard panel."""
         content = tk.Frame(self, bg=COLORS["bg"])
         content.pack(fill="both", expand=True, padx=28, pady=24)
 
@@ -257,6 +259,7 @@ class HomeView(tk.Frame):
         self._update_filter_styles()
 
     def _update_filter_styles(self) -> None:
+        """Highlight the currently selected leaderboard difficulty filter pill."""
         selected = self._filter_var.get()
         for value, pill in self._filter_pills.items():
             rb = pill.winfo_children()[0]
@@ -276,17 +279,20 @@ class HomeView(tk.Frame):
                 )
 
     def _selected_difficulty(self) -> Difficulty | None:
+        """Return the selected `Difficulty` filter, or `None` for all runs."""
         val = self._filter_var.get()
         if val == "ALL":
             return None
         return Difficulty[val]
 
     def _on_filter_change(self) -> None:
+        """Update filter styling and reload leaderboard rows when filter changes."""
         self.app.audio.play_sfx("picking_card")
         self._update_filter_styles()
         self.refresh_leaderboard()
 
     def refresh_leaderboard(self) -> None:
+        """Load the top 10 matching runs from CSV and refresh the Treeview rows."""
         for item in self._tree.get_children():
             self._tree.delete(item)
 
@@ -319,13 +325,16 @@ class HomeView(tk.Frame):
             self._empty_label.configure(text="")
 
     def _on_start(self) -> None:
+        """Navigate to the Game Setup screen."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_setup()
 
     def _on_about(self) -> None:
+        """Navigate to the About & Rules screen."""
         self.app.audio.play_sfx("picking_card")
         self.app.show_about()
 
     def _on_exit(self) -> None:
+        """Exit the application cleanly."""
         self.app.audio.play_sfx("picking_card")
         self.app.exit_app()

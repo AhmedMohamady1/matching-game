@@ -40,6 +40,7 @@ class GameView(tk.Frame):
         player_name: str,
         difficulty: Difficulty,
     ) -> None:
+        """Create a new `MemoryGame` session and build the gameplay screen."""
         super().__init__(master, bg=COLORS["bg"])
         self.app = app
         self.player_name = player_name
@@ -65,6 +66,7 @@ class GameView(tk.Frame):
         self._refresh_all()
 
     def _build_ui(self) -> None:
+        """Construct the Arcana tracker, HUD stats bar, board host, and controls."""
         wrapper = tk.Frame(self, bg=COLORS["bg"])
         wrapper.pack(fill="both", expand=True, padx=24, pady=12)
 
@@ -226,6 +228,7 @@ class GameView(tk.Frame):
         ).pack(side="left")
 
     def _build_board_widgets(self) -> None:
+        """Create card tile widgets and preload card face images for the active board."""
         for child in self._board_frame.winfo_children():
             child.destroy()
         self._card_widgets = []
@@ -270,6 +273,7 @@ class GameView(tk.Frame):
             self._card_widgets.append(row_widgets)
 
     def _on_card_hover(self, r: int, c: int, entering: bool) -> None:
+        """Highlight hidden cards on hover when gameplay input is unlocked."""
         if self.game.is_won or self._mismatch_after_id is not None:
             return
         card = self.game.board[r][c]
@@ -281,6 +285,7 @@ class GameView(tk.Frame):
         )
 
     def _render_card(self, r: int, c: int) -> None:
+        """Sync one card widget's image, border, and cursor with its `CardState`."""
         card = self.game.board[r][c]
         frame, label = self._card_widgets[r][c]
 
@@ -329,11 +334,13 @@ class GameView(tk.Frame):
                 label.configure(bg="#1D2F5E", cursor="arrow")
 
     def _refresh_board(self) -> None:
+        """Re-render every card tile on the board."""
         for r in range(self.difficulty.rows):
             for c in range(self.difficulty.cols):
                 self._render_card(r, c)
 
     def _refresh_tracker(self) -> None:
+        """Update the top Arcana tracker slots for unseen, seen, and matched cards."""
         items = list(self.game.cards_tracker.items())
         for idx, (slot_frame, slot_label) in enumerate(self._tracker_slots):
             if idx < len(items):
@@ -375,6 +382,7 @@ class GameView(tk.Frame):
                 )
 
     def _refresh_stats(self) -> None:
+        """Refresh HUD counters for player, matched, remaining, attempts, score, streak, and time."""
         display_name = (
             self.player_name
             if len(self.player_name) <= 12
@@ -394,9 +402,11 @@ class GameView(tk.Frame):
         self._stat_labels["time"].configure(text=format_time(self.game.elapsed_time))
 
     def _set_status(self, text: str, color: str | None = None) -> None:
+        """Update the gameplay status message strip with optional text color."""
         self._status_label.configure(text=text, fg=color or COLORS["text_muted"])
 
     def _refresh_all(self) -> None:
+        """Refresh board, tracker, stats, and initial prompt message together."""
         self._refresh_board()
         self._refresh_tracker()
         self._refresh_stats()
@@ -407,11 +417,13 @@ class GameView(tk.Frame):
             )
 
     def _start_timer_loop(self) -> None:
+        """Begin periodic HUD elapsed-time updates once the first card is flipped."""
         if self._timer_after_id is not None or self.game.is_won:
             return
         self._tick_timer()
 
     def _tick_timer(self) -> None:
+        """Update the displayed timer and schedule the next tick while playing."""
         if self.game.is_won:
             self._timer_after_id = None
             return
@@ -419,6 +431,7 @@ class GameView(tk.Frame):
         self._timer_after_id = self.after(self.TIMER_TICK_MS, self._tick_timer)
 
     def _on_card_click(self, r: int, c: int) -> None:
+        """Handle card clicks, match evaluation, mismatch lock delay, and win transition."""
         if (
             self.game.is_won
             or self._mismatch_after_id is not None
@@ -481,6 +494,7 @@ class GameView(tk.Frame):
             )
 
     def _resolve_mismatch(self, card_1: Card, card_2: Card) -> None:
+        """Hide a mismatched pair after the delay, update score/stats, and unlock input."""
         self._mismatch_after_id = None
         if self.game.is_won:
             return
@@ -490,10 +504,12 @@ class GameView(tk.Frame):
         self._set_status("Mismatch penalty: −1 pt, streak reset. Try again!", COLORS["text_muted"])
 
     def _go_to_results(self, entry) -> None:
+        """Transition to the Results screen with the completed run entry."""
         self._win_after_id = None
         self.app.show_results(entry, save_run=True)
 
     def _stop_timer(self) -> None:
+        """Cancel the periodic elapsed-time display callback if scheduled."""
         if self._timer_after_id is not None:
             try:
                 self.after_cancel(self._timer_after_id)
@@ -502,6 +518,7 @@ class GameView(tk.Frame):
             self._timer_after_id = None
 
     def _cancel_timers(self) -> None:
+        """Cancel all pending timer, mismatch-hide, and win-transition callbacks."""
         self._stop_timer()
         for attr in ("_mismatch_after_id", "_win_after_id"):
             after_id = getattr(self, attr)
@@ -513,6 +530,7 @@ class GameView(tk.Frame):
                 setattr(self, attr, None)
 
     def _on_restart(self) -> None:
+        """Cancel pending timers, reset game state, reshuffle cards, and refresh UI."""
         self._cancel_timers()
         self.app.audio.play_sfx("cards_flipping")
         self.game.reset()
@@ -520,6 +538,7 @@ class GameView(tk.Frame):
         self._refresh_all()
 
     def _on_back(self) -> None:
+        """Cancel pending timers and return to Game Setup with a cleared name field."""
         self._cancel_timers()
         self.app.audio.play_sfx("picking_card")
         self.app.show_setup(
@@ -528,6 +547,7 @@ class GameView(tk.Frame):
         )
 
     def _on_main_menu(self) -> None:
+        """Cancel pending timers and return to the Home screen."""
         self._cancel_timers()
         self.app.audio.play_sfx("picking_card")
         self.app.show_home()

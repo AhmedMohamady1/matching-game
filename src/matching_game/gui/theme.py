@@ -105,6 +105,7 @@ class ThemeFonts:
     """Resolved cross-platform font tuples."""
 
     def __init__(self) -> None:
+        """Resolve UI, display, and monospace font families available on this OS."""
         self.ui = pick_font_family(
             ("Avenir Next", "Segoe UI", "Helvetica Neue", "Arial"), "Helvetica"
         )
@@ -122,6 +123,7 @@ class ThemeFonts:
         kind: str = "ui",
         slant: str = "roman",
     ) -> tuple[str, ...]:
+        """Build a Tkinter font tuple for the requested size, weight, kind, and slant."""
         family = {"ui": self.ui, "display": self.display, "mono": self.mono}.get(
             kind, self.ui
         )
@@ -134,9 +136,11 @@ class ImageCache:
     """Loads, resizes, and caches WebP card images as PhotoImage instances."""
 
     def __init__(self) -> None:
+        """Initialize an empty image cache keyed by `(path, width, height)`."""
         self._cache: dict[tuple[str, int, int], ImageTk.PhotoImage] = {}
 
     def get(self, path_str: str, width: int, height: int) -> ImageTk.PhotoImage | None:
+        """Load, resize, center, and cache a card image as a `PhotoImage`."""
         key = (path_str, width, height)
         if key in self._cache:
             return self._cache[key]
@@ -218,6 +222,7 @@ class VelvetButton(tk.Frame):
         state: str = "normal",
         **kwargs,
     ) -> None:
+        """Create a styled cross-platform button with hover, press, and focus states."""
         self._palette = self._VARIANTS.get(variant, self._VARIANTS["secondary"])
         self._command = command
         self._state = state
@@ -261,6 +266,7 @@ class VelvetButton(tk.Frame):
         self._apply_colors()
 
     def _apply_colors(self, pressed: bool = False) -> None:
+        """Apply background, foreground, border, and cursor colors for current state."""
         if self._state == "disabled":
             bg = COLORS["disabled_bg"]
             fg = COLORS["disabled_fg"]
@@ -287,18 +293,22 @@ class VelvetButton(tk.Frame):
         self._label.configure(bg=bg, fg=fg, cursor=cursor)
 
     def _on_enter(self, _event: tk.Event) -> None:
+        """Apply hover styling when the pointer enters the button."""
         self._hovered = True
         self._apply_colors()
 
     def _on_leave(self, _event: tk.Event) -> None:
+        """Restore resting styling when the pointer leaves the button."""
         self._hovered = False
         self._apply_colors()
 
     def _on_press(self, _event: tk.Event) -> None:
+        """Show active pressed styling while the mouse button is held down."""
         if self._state == "normal":
             self._apply_colors(pressed=True)
 
     def _on_release(self, event: tk.Event) -> None:
+        """Trigger `command` if the pointer is released inside the button bounds."""
         if self._state != "normal":
             return
         self._apply_colors(pressed=False)
@@ -309,16 +319,20 @@ class VelvetButton(tk.Frame):
             self._command()
 
     def _on_key_activate(self, _event: tk.Event) -> None:
+        """Invoke `command` on Enter or Space when the button has keyboard focus."""
         if self._state == "normal" and self._command is not None:
             self._command()
 
     def set_text(self, text: str) -> None:
+        """Update the displayed button label text."""
         self._label.configure(text=text)
 
     def set_state(self, state: str) -> None:
+        """Enable (`normal`) or disable (`disabled`) button interaction and styling."""
         self._state = state
         self._apply_colors()
 
     def set_variant(self, variant: str) -> None:
+        """Switch the button color palette to a named style variant."""
         self._palette = self._VARIANTS.get(variant, self._VARIANTS["secondary"])
         self._apply_colors()

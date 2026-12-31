@@ -19,6 +19,7 @@ class App(tk.Tk):
     MIN_HEIGHT = 760
 
     def __init__(self) -> None:
+        """Initialize the main window, shared services, styles, audio, and Home view."""
         super().__init__()
         self.title("Velvet Arcana — Memory Match")
         self.configure(bg=COLORS["bg"])
@@ -41,6 +42,7 @@ class App(tk.Tk):
         self.show_home()
 
     def _center_window(self, width: int, height: int) -> None:
+        """Center the window on the primary display at the given dimensions."""
         self.update_idletasks()
         screen_w = self.winfo_screenwidth()
         screen_h = self.winfo_screenheight()
@@ -49,6 +51,7 @@ class App(tk.Tk):
         self.geometry(f"{width}x{height}+{pos_x}+{pos_y}")
 
     def _configure_ttk_styles(self) -> None:
+        """Configure dark Velvet Room styles for `ttk.Treeview` and scrollbars."""
         style = ttk.Style(self)
         try:
             style.theme_use("clam")
@@ -91,6 +94,7 @@ class App(tk.Tk):
         )
 
     def _build_shell(self) -> None:
+        """Create the persistent top header, global mute button, and view container."""
         # Persistent top bar with brand crest (left) and mute button (top-right)
         top_bar = tk.Frame(
             self,
@@ -140,9 +144,11 @@ class App(tk.Tk):
         self._container.pack(fill="both", expand=True)
 
     def _mute_label(self) -> str:
+        """Return the display label for the global audio mute button."""
         return "Audio: Off" if self.audio.muted else "Audio: On"
 
     def _on_toggle_mute(self) -> None:
+        """Toggle global audio mute state and refresh the mute button appearance."""
         self.audio.toggle_mute()
         self._mute_btn.set_text(self._mute_label())
         if self.audio.muted:
@@ -152,6 +158,7 @@ class App(tk.Tk):
             self.audio.play_sfx("picking_card")
 
     def _swap_view(self, new_view: tk.Frame) -> None:
+        """Clean up and destroy the active view before displaying `new_view`."""
         if self._current_view is not None:
             cleanup = getattr(self._current_view, "cleanup", None)
             if callable(cleanup):
@@ -161,11 +168,13 @@ class App(tk.Tk):
         self._current_view.pack(fill="both", expand=True)
 
     def show_home(self) -> None:
+        """Navigate to the Home screen and refresh the leaderboard."""
         from matching_game.gui.home_view import HomeView
 
         self._swap_view(HomeView(self._container, app=self))
 
     def show_about(self) -> None:
+        """Navigate to the About & Rules screen."""
         from matching_game.gui.about_view import AboutView
 
         self._swap_view(AboutView(self._container, app=self))
@@ -175,6 +184,7 @@ class App(tk.Tk):
         initial_name: str = "",
         initial_difficulty: Difficulty | None = None,
     ) -> None:
+        """Navigate to the Game Setup screen with optional initial name and difficulty."""
         from matching_game.gui.setup_view import SetupView
 
         diff = (
@@ -192,6 +202,7 @@ class App(tk.Tk):
         )
 
     def start_game(self, name: str, difficulty: Difficulty) -> None:
+        """Launch a new `GameView` session for `name` and `difficulty`."""
         from matching_game.gui.game_view import GameView
 
         self._last_player_name = name
@@ -206,6 +217,7 @@ class App(tk.Tk):
         )
 
     def show_results(self, entry: LeaderboardEntry, save_run: bool = True) -> None:
+        """Show the Results screen for a completed run, optionally persisting it."""
         from matching_game.gui.results_view import ResultsView
 
         self._last_player_name = entry.name
@@ -220,6 +232,7 @@ class App(tk.Tk):
         )
 
     def exit_app(self) -> None:
+        """Clean up active timers/bindings, shut down audio, and close the window."""
         if self._current_view is not None:
             cleanup = getattr(self._current_view, "cleanup", None)
             if callable(cleanup):
