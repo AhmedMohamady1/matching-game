@@ -1,6 +1,7 @@
-from src.matching_game.core.models import LeaderboardEntry
 import csv
 from pathlib import Path
+
+from src.matching_game.core.models import LeaderboardEntry, Difficulty
 import config
 
 def ensure_csv(path: Path) -> None:
@@ -19,5 +20,31 @@ def write_player_run(entry: LeaderboardEntry):
     path = Path(config.LEADERBOARD_PATH)
     ensure_csv(path)
 
-    with path.open("w", newline="", encoding="utf-8") as f:
+    with path.open("a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(entry.to_csv())
+
+def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
+    path = Path(config.LEADERBOARD_PATH)
+    ensure_csv(path)
+
+    entries = []
+
+    with path.open("r", newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            try:
+                entry = LeaderboardEntry(
+                    name=row["name"],
+                    score=int(row["score"]),
+                    difficulty=Difficulty[row["difficulty"].upper()],
+                    time_seconds=int(row["time_seconds"]),
+                    attempts=int(row["attempts"]),
+                    timestamp=row["timestamp"],
+                )
+            except:
+                continue
+
+            if difficulty is None or entry.difficulty == difficulty:
+                entries.append(entry)
+
+        entries.sort(key=lambda e: (-e.score, -e.difficulty.multiplier, e.times_seconds))
+        return entries[:limit]
