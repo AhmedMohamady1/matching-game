@@ -1,4 +1,6 @@
 from enum import Enum
+import time
+
 import config
 
 class Difficulty(Enum):
@@ -25,10 +27,9 @@ class Card:
         self.name = name
         self.image_path = image_path
         self.card_state = state
-        self.seen = seen
 
 class LeaderboardEntry:
-    def __init__(self, name: str, score: int, difficulty: Difficulty, time_seconds: int, attempts: int, timestamp: str) -> None:
+    def __init__(self, name: str, score: int, difficulty: Difficulty, time_seconds: float, attempts: int, timestamp: float) -> None:
         self.name = name
         self.score = score
         self.difficulty = difficulty

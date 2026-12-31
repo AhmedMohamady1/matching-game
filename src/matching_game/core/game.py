@@ -1,20 +1,29 @@
-from matching_game.core.board import generate_board
-from matching_game.core.models import CardState, Difficulty, Card
 import math
+import time
+
+from matching_game.core.board import generate_board
+from matching_game.core.models import CardState, Difficulty, Card, LeaderboardEntry
 
 class MemoryGame:
     def __init__(self, difficulty: Difficulty) -> None:
         self.difficulty = difficulty
         self.board = generate_board(difficulty)
         self.attempts = 0
-        self.elapsed_time = 0
         self.streak = 0
         self.score = 0
         self.matched_pairs = 0
         self.is_won = False
+        self.revealed_cards = []
+        self.seen_cards = []
+        self.start_time: float | None = None
+        self.end_time: float | None = None
+
+    @property
+    def remaining_pairs(self) -> int:
+        return self.difficulty.pairs - self.matched_pairs
 
     def flip_card(self, x_pos: int, y_pos: int) -> bool:
-        if self.is_won:
+        if self.is_won or len(self.revealed_cards) > 1:
             return False
         
         if not (0 <= x_pos < self.difficulty.rows and 0 <= y_pos < self.difficulty.cols):
@@ -24,8 +33,13 @@ class MemoryGame:
         if card.card_state in (CardState.REVEALED, CardState.MATCHED):
             return False
 
+        if self.start_time is None:
+            self.start_time = time.monotonic()
+
         card.card_state = CardState.REVEALED
-        card.seen = True
+        self.revealed_cards.append(card)
+        if card.name not in self.seen_cards:
+            self.seen_cards.append(card.name)
         return True
 
     def apply_match_score(self):
@@ -43,6 +57,7 @@ class MemoryGame:
         self.matched_pairs += 1
         if self.matched_pairs == self.difficulty.pairs:
             self.is_won = True
+            self.end_time = time.monotonic()
         
     def check_cards(self, card_1: Card, card_2: Card):
         if self.is_won or card_1 is card_2:
@@ -57,3 +72,34 @@ class MemoryGame:
             card_2.card_state = CardState.HIDDEN
             self.apply_mismatch_score()
         self.attempts += 1
+        self.revealed_cards = []
+
+    @property
+    def elapsed_time(self) -> float:
+        if self.start_time is None:
+            return 0.0
+        end = self.end_time if self.end_time is not None else time.monotonic()
+        return end - self.start_time
+    
+    def build_entry(self, player_name: str) -> LeaderboardEntry:
+        entry = LeaderboardEntry(
+            name=player_name,
+            score=self.calculate_final_score(),
+            difficulty=self.difficulty,
+            time_seconds=self.elapsed_time,
+            attempts=self.attempts,
+            timestamp=time.time()
+        )
+        return entry
+
+    def reset(self):
+        self.board = generate_board(self.difficulty)
+        self.attempts = 0
+        self.streak = 0
+        self.score = 0
+        self.matched_pairs = 0
+        self.is_won = False
+        self.revealed_cards = []
+        self.seen_cards = []
+        self.start_time: float | None = None
+        self.end_time: float | None = None
