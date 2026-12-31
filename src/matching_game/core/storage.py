@@ -38,6 +38,7 @@ def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
                     difficulty=Difficulty[row["difficulty"].upper()],
                     time_seconds=float(row["time_seconds"]),
                     attempts=int(row["attempts"]),
+                    # datetime.fromtimestamp(e.timestamp).strftime("%Y-%m-%d %H:%M")
                     timestamp=float(row["timestamp"]),
                 )
             except (KeyError, ValueError, TypeError):

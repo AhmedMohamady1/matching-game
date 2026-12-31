@@ -14,7 +14,7 @@ class MemoryGame:
         self.matched_pairs = 0
         self.is_won = False
         self.revealed_cards = []
-        self.seen_cards = []
+        self.cards_tracker = {}
         self.start_time: float | None = None
         self.end_time: float | None = None
 
@@ -38,8 +38,8 @@ class MemoryGame:
 
         card.card_state = CardState.REVEALED
         self.revealed_cards.append(card)
-        if card.name not in self.seen_cards:
-            self.seen_cards.append(card.name)
+        if card.name not in self.cards_tracker:
+            self.cards_tracker[card.name] = CardState.REVEALED
         return True
 
     def apply_match_score(self):
@@ -67,6 +67,7 @@ class MemoryGame:
             card_2.card_state = CardState.MATCHED
             self.apply_match_score()
             self.match_cards()
+            self.cards_tracker[card_1.name] = CardState.MATCHED
         else:
             card_1.card_state = CardState.HIDDEN
             card_2.card_state = CardState.HIDDEN
@@ -81,16 +82,19 @@ class MemoryGame:
         end = self.end_time if self.end_time is not None else time.monotonic()
         return end - self.start_time
     
-    def build_entry(self, player_name: str) -> LeaderboardEntry:
-        entry = LeaderboardEntry(
-            name=player_name,
-            score=self.calculate_final_score(),
-            difficulty=self.difficulty,
-            time_seconds=self.elapsed_time,
-            attempts=self.attempts,
-            timestamp=time.time()
-        )
-        return entry
+    def build_entry(self, player_name: str) -> LeaderboardEntry | None:
+        if self.is_won:
+            entry = LeaderboardEntry(
+                name=player_name,
+                score=self.calculate_final_score(),
+                difficulty=self.difficulty,
+                time_seconds=self.elapsed_time,
+                attempts=self.attempts,
+                timestamp=time.time()
+            )
+            return entry
+        else:
+            return None
 
     def reset(self):
         self.board = generate_board(self.difficulty)
@@ -100,6 +104,6 @@ class MemoryGame:
         self.matched_pairs = 0
         self.is_won = False
         self.revealed_cards = []
-        self.seen_cards = []
-        self.start_time: float | None = None
-        self.end_time: float | None = None
+        self.cards_tracker = {}
+        self.start_time = None
+        self.end_time = None

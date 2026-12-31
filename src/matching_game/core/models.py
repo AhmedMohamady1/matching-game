@@ -1,5 +1,4 @@
 from enum import Enum
-import time
 
 import config
 
@@ -22,7 +21,7 @@ class CardState(Enum):
     REVEALED = "revealed"
     MATCHED = "matched"
 class Card:
-    def __init__(self, number: int, name: str, image_path: str, state=CardState.HIDDEN, seen=False) -> None:
+    def __init__(self, number: int, name: str, image_path: str, state=CardState.HIDDEN) -> None:
         self.number = number
         self.name = name
         self.image_path = image_path
