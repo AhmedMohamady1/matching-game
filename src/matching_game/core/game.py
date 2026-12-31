@@ -45,7 +45,9 @@ class MemoryGame:
             self.is_won = True
         
     def check_cards(self, card_1: Card, card_2: Card):
-        if card_1.number == card_2.number and card_1 != card_2:
+        if self.is_won or card_1 is card_2:
+            return None
+        if card_1.number == card_2.number:
             card_1.card_state = CardState.MATCHED
             card_2.card_state = CardState.MATCHED
             self.apply_match_score()
