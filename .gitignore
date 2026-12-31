@@ -13,3 +13,4 @@ wheels/
 docs/*
 !docs/plan.md
 !docs/uml-diagram.png
+!docs/screenshots
