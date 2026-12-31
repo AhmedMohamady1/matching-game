@@ -34,18 +34,3 @@ def generate_board(difficulty: Difficulty) -> list[list[Card]]:
     board = np.array(board).reshape(rows, cols).tolist()
 
     return board
-
-def apply_match_score(score, streak):
-    new_score = score + 1 + streak
-    new_streak = streak + 1
-
-    return new_score, new_streak
-
-def apply_mismatch_score(score, streak):
-    new_score = score - 1
-    new_streak = 0
-
-    return new_score, new_streak
-
-def calculate_final_score(self):
-    return round(self.score * self.difficulty.multiplier * math.pow(0.9, self.elapsed_time / 60))
