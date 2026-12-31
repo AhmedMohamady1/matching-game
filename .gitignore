@@ -12,3 +12,4 @@ wheels/
 # Other docs
 docs/*
 !docs/plan.md
+!docs/uml-diagram.png

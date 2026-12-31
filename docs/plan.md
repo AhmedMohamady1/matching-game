@@ -126,18 +126,55 @@ Where:
 * **Pending Timers:** Always cancel any scheduled Tkinter `after(...)` mismatch callback when clicking **Restart**, **Back**, or **Main Menu**, or when closing the window.
 * **Only Completed Games Saved:** Incomplete, restarted, or exited games are never written to the leaderboard.
 
-5. Planned Architecture (OOP & Separation of Concerns)
+## 5. Project Structure (`src/` Layout)
 
 To keep the core logic executable and testable independently of Tkinter:
 
-models/ — Card, Difficulty, GameState, LeaderboardEntry
+```text
+memory-match-game/
+├── assets/
+│   ├── audio/
+│   │   ├── bgm/
+│   │   └── sfx/
+│   └── images/
+│       ├── card_back.webp
+│       └── cards/
+├── data/
+│   └── leaderboard.csv
+├── src/
+│   ├── config.py
+│   └── matching_game/
+│       ├── __init__.py
+│       ├── main.py
+│       ├── audio/
+│       │   └── audio_manager.py
+│       ├── core/
+│       │   ├── __init__.py
+│       │   ├── board.py
+│       │   ├── game.py
+│       │   ├── models.py
+│       │   └── storage.py
+│       └── gui/
+│           ├── app.py
+│           ├── arcana_modal.py
+│           ├── about_view.py
+│           ├── game_view.py
+│           ├── home_view.py
+│           ├── results_view.py
+│           └── setup_view.py
+├── tests/
+├── .gitignore
+├── pyproject.toml
+└── README.md
+```
 
-core/ — Board, GameEngine (matches, streaks, attempts, timer state, completion detection), Scoring
+### Module Responsibilities
 
-storage/ — LeaderboardRepository (CSV read/write, validation, sorting/filtering)
-
-gui/ — Tkinter screens (HomeView, AboutView, SetupView, GameView, ResultsView), ArcanaModal, and persistent top-right mute control
-
-audio/ — AudioManager (BGM/SFX playback and mute toggle)
-
-main.py — Application entry point
+* `src/config.py` — Asset paths, name validation regex (`NAME_PATTERN`), leaderboard path, and CSV headers.
+* `src/matching_game/core/models.py` — `Difficulty`, `CardState`, `Card`, `LeaderboardEntry`, and `validate_player_name()`.
+* `src/matching_game/core/board.py` — `load_cards()` and `generate_board()`.
+* `src/matching_game/core/game.py` — `MemoryGame` (flipping, matching, mismatch handling, streak, live & final scoring, win detection).
+* `src/matching_game/core/storage.py` — `ensure_csv()`, `write_player_run()`, and `read_leaderboard()`.
+* `src/matching_game/audio/audio_manager.py` — BGM/SFX playback and global mute toggle.
+* `src/matching_game/gui/` — Tkinter application shell, persistent top-right mute button, `ArcanaModal`, and the 5 screens.
+* `src/matching_game/main.py` — Application entry point.
