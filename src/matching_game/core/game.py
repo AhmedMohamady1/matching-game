@@ -1,5 +1,5 @@
 from matching_game.core.board import load_cards, generate_board
-from matching_game.core.models import CardState, Difficulty
+from matching_game.core.models import CardState, Difficulty, Card
 import math
 
 class MemoryGame:
@@ -14,6 +14,9 @@ class MemoryGame:
         self.is_won = False
 
     def flip_card(self, x_pos: int, y_pos: int) -> bool:
+        if self.is_won:
+            return False
+        
         if not (0 <= x_pos < self.difficulty.rows and 0 <= y_pos < self.difficulty.cols):
             raise IndexError(f"Position ({x_pos}, {y_pos}) out of bounds")
 

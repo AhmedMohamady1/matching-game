@@ -40,7 +40,7 @@ def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
                     attempts=int(row["attempts"]),
                     timestamp=row["timestamp"],
                 )
-            except:
+            except (KeyError, ValueError, TypeError):
                 continue
 
             if difficulty is None or entry.difficulty == difficulty:
