@@ -1,5 +1,5 @@
-from src.matching_game.core.board import *
-from src.matching_game.core.models import CardState
+from matching_game.core.board import load_cards, generate_board
+from matching_game.core.models import CardState, Difficulty
 import math
 
 class MemoryGame:

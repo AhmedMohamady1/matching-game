@@ -1,7 +1,7 @@
 import csv
 from pathlib import Path
 
-from src.matching_game.core.models import LeaderboardEntry, Difficulty
+from matching_game.core.models import LeaderboardEntry, Difficulty
 import config
 
 def ensure_csv(path: Path) -> None:
@@ -21,7 +21,7 @@ def write_player_run(entry: LeaderboardEntry):
     ensure_csv(path)
 
     with path.open("a", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerow(entry.to_csv())
+        csv.writer(f).writerow(entry.to_list())
 
 def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
     path = Path(config.LEADERBOARD_PATH)
@@ -46,5 +46,5 @@ def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
             if difficulty is None or entry.difficulty == difficulty:
                 entries.append(entry)
 
-        entries.sort(key=lambda e: (-e.score, -e.difficulty.multiplier, e.times_seconds))
-        return entries[:limit]
+    entries.sort(key=lambda e: (-e.score, -e.difficulty.multiplier, e.time_seconds, e.attempts))
+    return entries[:limit]

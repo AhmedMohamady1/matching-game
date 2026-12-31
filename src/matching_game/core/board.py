@@ -1,7 +1,6 @@
 from pathlib import Path
 import numpy as np
 import random
-import math
 
 from matching_game.core.models import Card, Difficulty
 import config
@@ -11,7 +10,7 @@ def load_cards(cards_dir: str) -> list[Card]:
     cards = []
 
     for img_path in folder.glob("*.webp"):
-        number_str, name = img_path.stem.split("_")
+        number_str, name = img_path.stem.split("_", maxsplit=1)
         number = int(number_str)
 
         cards.append(Card(number=number, name=name, image_path=str(img_path)))

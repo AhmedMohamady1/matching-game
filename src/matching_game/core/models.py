@@ -36,8 +36,8 @@ class LeaderboardEntry:
         self.attempts = attempts
         self.timestamp = timestamp
 
-    def to_csv(self) -> str:
-        return f"{self.name},{self.score},{self.difficulty.label},{self.time_seconds},{self.attempts},{self.timestamp}"
+    def to_list(self) -> list:
+        return [self.name,self.score,self.difficulty.label,self.time_seconds,self.attempts,self.timestamp]
 
 def validate_player_name(raw_name: str) -> tuple[bool, str]:
     cleaned = raw_name.strip()
