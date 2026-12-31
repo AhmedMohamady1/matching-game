@@ -26,11 +26,11 @@ class MemoryGame:
         return True
 
     def apply_match_score(self):
-        self.score = self.score + 1 + self.score
-        self.streak = self.streak + 1
+        self.score += 1 + self.streak
+        self.streak += 1
 
     def apply_mismatch_score(self):
-        self.score = self.score - 1
+        self.score = max(0, self.score - 1)
         self.streak = 0
 
     def calculate_final_score(self):
@@ -46,6 +46,7 @@ class MemoryGame:
             card_1.card_state = CardState.MATCHED
             card_2.card_state = CardState.MATCHED
             self.apply_match_score()
+            self.match_cards()
         else:
             card_1.card_state = CardState.HIDDEN
             card_2.card_state = CardState.HIDDEN

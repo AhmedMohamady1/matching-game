@@ -27,7 +27,8 @@ def generate_board(difficulty: Difficulty) -> list[list[Card]]:
 
     for _ in range(difficulty.pairs):
         pick = random.choice(cards_to_choose_from)
-        board.extend([pick] * 2)
+        board.append(Card(pick.number, pick.name, pick.image_path))
+        board.append(Card(pick.number, pick.name, pick.image_path))
         cards_to_choose_from.remove(pick)
 
     random.shuffle(board)
