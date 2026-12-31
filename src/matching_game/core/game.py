@@ -1,4 +1,4 @@
-from matching_game.core.board import load_cards, generate_board
+from matching_game.core.board import generate_board
 from matching_game.core.models import CardState, Difficulty, Card
 import math
 
@@ -45,7 +45,7 @@ class MemoryGame:
             self.is_won = True
         
     def check_cards(self, card_1: Card, card_2: Card):
-        if card_1.number == card_2.number:
+        if card_1.number == card_2.number and card_1 != card_2:
             card_1.card_state = CardState.MATCHED
             card_2.card_state = CardState.MATCHED
             self.apply_match_score()
