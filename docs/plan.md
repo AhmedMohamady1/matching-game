@@ -187,7 +187,7 @@ Below are the key architectural trade-offs documented for the project.
 
 | Option | Pros | Cons |
 |---|---|---|
-| **A. Automated invariant + distribution checks** *(Chosen)* | Proves every generated board contains exact duplicate pairs, no shared `Card` object references, and non-identical orderings across repeated runs. | Requires writing a short script/test rather than eyeballing one board. |
+| **A. Scripted invariant + distribution checks** *(Chosen)* | Proves every generated board contains exact duplicate pairs, no shared `Card` object references, and non-identical orderings across repeated runs. | Requires running a short check script rather than eyeballing one board. |
 | B. Single-run visual inspection | Fast to check once during manual play. | Cannot distinguish a true shuffle from a fixed order or detect subtle aliasing/bias bugs. |
 
 **Choice:** Repeatedly call `generate_board(difficulty)` in code to verify exact pair counts, unique `Card` instances (`id(card)`), and differing card layouts across runs.

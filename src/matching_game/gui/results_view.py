@@ -164,7 +164,11 @@ class ResultsView(tk.Frame):
             ),
             ("COMPLETION TIME", format_time(self.entry.time_seconds), COLORS["text"]),
             ("TOTAL ATTEMPTS", str(self.entry.attempts), COLORS["text"]),
-            (f"{self.entry.difficulty.label.upper()} RANK", diff_rank_text, COLORS["gold"]),
+            (
+                f"{self.entry.difficulty.label.upper()} RANK",
+                diff_rank_text,
+                COLORS["gold"],
+            ),
             ("OVERALL RANK", overall_rank_text, COLORS["gold"]),
         ]
 

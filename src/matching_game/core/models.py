@@ -2,6 +2,7 @@ from enum import Enum
 
 import config
 
+
 class Difficulty(Enum):
     EASY = ("Easy", 3, 4, 1)
     MEDIUM = ("Medium", 4, 4, 2)
@@ -17,21 +18,36 @@ class Difficulty(Enum):
     @property
     def pairs(self) -> int:
         """Return the total number of matching card pairs for this difficulty."""
-        return self.rows * self.cols // 2   
+        return self.rows * self.cols // 2
+
+
 class CardState(Enum):
     HIDDEN = "hidden"
     REVEALED = "revealed"
     MATCHED = "matched"
+
+
 class Card:
-    def __init__(self, number: int, name: str, image_path: str, state=CardState.HIDDEN) -> None:
+    def __init__(
+        self, number: int, name: str, image_path: str, state=CardState.HIDDEN
+    ) -> None:
         """Create a tarot card with its arcana number, name, image path, and state."""
         self.number = number
         self.name = name
         self.image_path = image_path
         self.card_state = state
 
+
 class LeaderboardEntry:
-    def __init__(self, name: str, score: int, difficulty: Difficulty, time_seconds: float, attempts: int, timestamp: float) -> None:
+    def __init__(
+        self,
+        name: str,
+        score: int,
+        difficulty: Difficulty,
+        time_seconds: float,
+        attempts: int,
+        timestamp: float,
+    ) -> None:
         """Store the summary fields of a single completed game run."""
         self.name = name
         self.score = score
@@ -42,7 +58,15 @@ class LeaderboardEntry:
 
     def to_list(self) -> list:
         """Serialize this leaderboard entry as an ordered list matching CSV headers."""
-        return [self.name,self.score,self.difficulty.label,self.time_seconds,self.attempts,self.timestamp]
+        return [
+            self.name,
+            self.score,
+            self.difficulty.label,
+            self.time_seconds,
+            self.attempts,
+            self.timestamp,
+        ]
+
 
 def validate_player_name(raw_name: str) -> tuple[bool, str]:
     """Validate and trim a player name, allowing only letters, numbers, and spaces."""

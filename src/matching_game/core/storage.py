@@ -1,8 +1,9 @@
 import csv
 from pathlib import Path
 
-from matching_game.core.models import LeaderboardEntry, Difficulty
 import config
+from matching_game.core.models import Difficulty, LeaderboardEntry
+
 
 def ensure_csv(path: Path) -> None:
     """Create the leaderboard CSV with expected headers if missing or malformed."""
@@ -17,6 +18,7 @@ def ensure_csv(path: Path) -> None:
         with path.open("w", newline="", encoding="utf-8") as f:
             csv.writer(f).writerow(config.LEADERBOARD_HEADERS)
 
+
 def write_player_run(entry: LeaderboardEntry):
     """Append a completed `LeaderboardEntry` row to the leaderboard CSV file."""
     path = Path(config.LEADERBOARD_PATH)
@@ -24,6 +26,7 @@ def write_player_run(entry: LeaderboardEntry):
 
     with path.open("a", newline="", encoding="utf-8") as f:
         csv.writer(f).writerow(entry.to_list())
+
 
 def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
     """Read, validate, filter, and rank leaderboard entries from the CSV file."""
@@ -50,5 +53,7 @@ def read_leaderboard(difficulty: Difficulty | None = None, limit=10):
             if difficulty is None or entry.difficulty == difficulty:
                 entries.append(entry)
 
-    entries.sort(key=lambda e: (-e.score, -e.difficulty.multiplier, e.time_seconds, e.attempts))
+    entries.sort(
+        key=lambda e: (-e.score, -e.difficulty.multiplier, e.time_seconds, e.attempts)
+    )
     return entries[:limit]

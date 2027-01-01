@@ -264,7 +264,16 @@ class SetupView(tk.Frame):
             "grid": grid_lbl,
         }
 
-        clickable = [card, top_line, title, badge, preview_wrap, preview, grid_lbl, *tiles]
+        clickable = [
+            card,
+            top_line,
+            title,
+            badge,
+            preview_wrap,
+            preview,
+            grid_lbl,
+            *tiles,
+        ]
         for widget in clickable:
             widget.bind("<Button-1>", lambda _e, d=diff: self._select_difficulty(d))
 

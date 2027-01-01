@@ -188,9 +188,7 @@ class App(tk.Tk):
         from matching_game.gui.setup_view import SetupView
 
         diff = (
-            self._last_difficulty
-            if initial_difficulty is None
-            else initial_difficulty
+            self._last_difficulty if initial_difficulty is None else initial_difficulty
         )
         self._swap_view(
             SetupView(

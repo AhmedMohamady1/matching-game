@@ -67,7 +67,7 @@ matching-game/
 ├── data/
 │   └── leaderboard.csv # Persistent leaderboard
 ├── docs/
-│   ├── plan.md         # Rules, scoring details, design decisions, test checklist
+│   ├── plan.md         # Rules, scoring details, design decisions, verification checklist
 │   ├── screenshots/    # Application screenshots
 │   └── uml_class_diagram_mermaid.md
 ├── src/
@@ -202,13 +202,25 @@ classDiagram
 
 Requires **Python 3.12+** (with Tkinter). Dependencies: `numpy`, `pillow`, `pygame-ce`.
 
+### With `uv` (Recommended)
+
 ```bash
 git clone https://github.com/AhmedMohamady1/matching-game.git
 cd matching-game
 uv sync
 ```
 
-*(Alternatively with `pip`: `python -m venv .venv && source .venv/bin/activate && pip install .`)*
+### With `pip`
+
+```bash
+git clone https://github.com/AhmedMohamady1/matching-game.git
+cd matching-game
+python -m venv .venv
+source .venv/bin/activate   # On Windows: .venv\Scripts\activate
+pip install .
+```
+
+### Running
 
 ```bash
 # Run the GUI
@@ -217,10 +229,6 @@ uv run matching-game
 
 # Run the standalone CLI
 uv run python -m matching_game.cli.cli
-
-# Lint / tests
-uv run ruff check src
-uv run pytest
 ```
 
 ---

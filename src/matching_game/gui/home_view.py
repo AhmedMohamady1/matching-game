@@ -230,7 +230,9 @@ class HomeView(tk.Frame):
         ]
         for col_id, heading, width, anchor, stretch in column_specs:
             self._tree.heading(col_id, text=heading)
-            self._tree.column(col_id, width=width, minwidth=48, anchor=anchor, stretch=stretch)
+            self._tree.column(
+                col_id, width=width, minwidth=48, anchor=anchor, stretch=stretch
+            )
 
         self._tree.tag_configure("odd", background=COLORS["surface_alt"])
         self._tree.tag_configure("even", background="#151E3B")

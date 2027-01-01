@@ -1,9 +1,11 @@
-from pathlib import Path
-import numpy as np
 import random
+from pathlib import Path
 
-from matching_game.core.models import Card, Difficulty
+import numpy as np
+
 import config
+from matching_game.core.models import Card, Difficulty
+
 
 def load_cards(cards_dir: str) -> list[Card]:
     """Load all Major Arcana WebP images from `cards_dir` sorted by card number."""
@@ -18,6 +20,7 @@ def load_cards(cards_dir: str) -> list[Card]:
 
     cards.sort(key=lambda card: card.number)
     return cards
+
 
 def generate_board(difficulty: Difficulty) -> list[list[Card]]:
     """Build a shuffled 2D grid of unique paired `Card` objects for `difficulty`."""

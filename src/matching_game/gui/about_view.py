@@ -195,7 +195,11 @@ class AboutView(tk.Frame):
                 COLORS["text"],
                 [
                     (config.CARDS_BACK_PATH, COLORS["border"], "?"),
-                    (f"{config.CARDS_DIR}/0_Fool.webp", COLORS["border_bright"], "Fool"),
+                    (
+                        f"{config.CARDS_DIR}/0_Fool.webp",
+                        COLORS["border_bright"],
+                        "Fool",
+                    ),
                 ],
             ),
             (
@@ -434,7 +438,10 @@ class AboutView(tk.Frame):
         vars_grid.pack(anchor="w", pady=(0, 10))
 
         var_defs = [
-            ("Play Score", "Live score when the final pair is matched (never below 0)."),
+            (
+                "Play Score",
+                "Live score when the final pair is matched (never below 0).",
+            ),
             ("M", "Difficulty multiplier (Easy = 1, Medium = 2, Hard = 3)."),
             ("t", "Total elapsed time in seconds since your first card flip."),
             ("0.9^(t/60)", "Continuous time decay (−10% for every 60 seconds)."),

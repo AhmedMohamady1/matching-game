@@ -2,7 +2,8 @@ import math
 import time
 
 from matching_game.core.board import generate_board
-from matching_game.core.models import CardState, Difficulty, Card, LeaderboardEntry
+from matching_game.core.models import Card, CardState, Difficulty, LeaderboardEntry
+
 
 class MemoryGame:
     def __init__(self, difficulty: Difficulty) -> None:
@@ -28,8 +29,10 @@ class MemoryGame:
         """Reveal a hidden card at `(x_pos, y_pos)`, starting the timer on first flip."""
         if self.is_won or len(self.revealed_cards) > 1:
             return False
-        
-        if not (0 <= x_pos < self.difficulty.rows and 0 <= y_pos < self.difficulty.cols):
+
+        if not (
+            0 <= x_pos < self.difficulty.rows and 0 <= y_pos < self.difficulty.cols
+        ):
             raise IndexError(f"Position ({x_pos}, {y_pos}) out of bounds")
 
         card = self.board[x_pos][y_pos]
@@ -57,19 +60,23 @@ class MemoryGame:
 
     def calculate_final_score(self):
         """Compute the rounded final score using difficulty multiplier and time decay."""
-        return round(self.score * self.difficulty.multiplier * math.pow(0.9, self.elapsed_time / 60))
-    
+        return round(
+            self.score
+            * self.difficulty.multiplier
+            * math.pow(0.9, self.elapsed_time / 60)
+        )
+
     def match_cards(self):
         """Record a matched pair and mark the game won when all pairs are found."""
         self.matched_pairs += 1
         if self.matched_pairs == self.difficulty.pairs:
             self.is_won = True
             self.end_time = time.monotonic()
-        
+
     def check_cards(self, card_1: Card, card_2: Card):
         """Compare two revealed cards, update states/score/tracker, and increment attempts."""
         if self.is_won or card_1 is card_2:
-            return None
+            return
         if card_1.number == card_2.number:
             card_1.card_state = CardState.MATCHED
             card_2.card_state = CardState.MATCHED
@@ -90,7 +97,7 @@ class MemoryGame:
             return 0.0
         end = self.end_time if self.end_time is not None else time.monotonic()
         return end - self.start_time
-    
+
     def build_entry(self, player_name: str) -> LeaderboardEntry | None:
         """Build a `LeaderboardEntry` if the game is won, otherwise return `None`."""
         if self.is_won:
@@ -100,7 +107,7 @@ class MemoryGame:
                 difficulty=self.difficulty,
                 time_seconds=self.elapsed_time,
                 attempts=self.attempts,
-                timestamp=time.time()
+                timestamp=time.time(),
             )
             return entry
         else:

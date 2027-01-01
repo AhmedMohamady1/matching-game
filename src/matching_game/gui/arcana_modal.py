@@ -136,9 +136,7 @@ class ArcanaModal(tk.Toplevel):
             + (self.COLUMNS - 1) * self.TILE_GAP_X
         )
         content_h = (
-            self.MARGIN * 2
-            + total_rows * tile_h
-            + (total_rows - 1) * self.TILE_GAP_Y
+            self.MARGIN * 2 + total_rows * tile_h + (total_rows - 1) * self.TILE_GAP_Y
         )
 
         for idx, card in enumerate(cards):

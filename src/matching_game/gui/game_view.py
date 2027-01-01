@@ -265,9 +265,17 @@ class GameView(tk.Frame):
                 label.pack()
 
                 for w in (frame, label):
-                    w.bind("<Button-1>", lambda _e, rr=r, cc=c: self._on_card_click(rr, cc))
-                    w.bind("<Enter>", lambda _e, rr=r, cc=c: self._on_card_hover(rr, cc, True))
-                    w.bind("<Leave>", lambda _e, rr=r, cc=c: self._on_card_hover(rr, cc, False))
+                    w.bind(
+                        "<Button-1>", lambda _e, rr=r, cc=c: self._on_card_click(rr, cc)
+                    )
+                    w.bind(
+                        "<Enter>",
+                        lambda _e, rr=r, cc=c: self._on_card_hover(rr, cc, True),
+                    )
+                    w.bind(
+                        "<Leave>",
+                        lambda _e, rr=r, cc=c: self._on_card_hover(rr, cc, False),
+                    )
 
                 row_widgets.append((frame, label))
             self._card_widgets.append(row_widgets)
@@ -452,7 +460,9 @@ class GameView(tk.Frame):
         if len(self.game.revealed_cards) == 1:
             self.app.audio.play_sfx("picking_card")
             card_name = display_arcana_name(self.game.revealed_cards[0].name)
-            self._set_status(f"Revealed {card_name}. Pick a second card.", COLORS["accent"])
+            self._set_status(
+                f"Revealed {card_name}. Pick a second card.", COLORS["accent"]
+            )
             return
 
         card_1, card_2 = self.game.revealed_cards
@@ -501,7 +511,9 @@ class GameView(tk.Frame):
         self.game.check_cards(card_1, card_2)
         self._refresh_board()
         self._refresh_stats()
-        self._set_status("Mismatch penalty: −1 pt, streak reset. Try again!", COLORS["text_muted"])
+        self._set_status(
+            "Mismatch penalty: −1 pt, streak reset. Try again!", COLORS["text_muted"]
+        )
 
     def _go_to_results(self, entry) -> None:
         """Transition to the Results screen with the completed run entry."""

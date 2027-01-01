@@ -86,9 +86,11 @@ def prompt_difficulty() -> Difficulty:
 def prompt_card_coords(game: MemoryGame, label: str) -> tuple[int, int] | str:
     """Prompt for valid card coordinates `(row, col)` or a `restart`/`quit` command."""
     while True:
-        raw = input(
-            f"{label} card (row col, or 'r' restart / 'q' quit): "
-        ).strip().lower()
+        raw = (
+            input(f"{label} card (row col, or 'r' restart / 'q' quit): ")
+            .strip()
+            .lower()
+        )
         if raw in {"r", "restart"}:
             return "restart"
         if raw in {"q", "quit", "exit"}:
