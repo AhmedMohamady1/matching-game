@@ -1,8 +1,10 @@
 # Velvet Arcana — Memory Match Game
 
-A Persona 5 Royal-themed memory card-matching game built in Python with **Tkinter**, created as the **ITI AI & Machine Learning Track — Python Programming Final Project**.
+![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
 
-Match pairs of the 22 Major Arcana tarot cards across three difficulty levels while chaining streaks, beating the clock, and climbing a persistent CSV leaderboard. The core engine is fully decoupled from Tkinter and also runs via a standalone CLI.
+A *Persona*-themed memory matching game built with Python and **Tkinter** as the Python Programming final project for the **ITI AI & Machine Learning Track**.
+
+Match pairs of Major Arcana tarot cards across three difficulty levels, build streaks, beat the clock, and climb the leaderboard. The game logic is fully separate from Tkinter, so you can also play it in the terminal.
 
 https://github.com/user-attachments/assets/5a5f3b00-3f62-49e8-8f7e-d75b699eb07c
 
