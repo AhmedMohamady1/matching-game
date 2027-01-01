@@ -53,7 +53,7 @@ $$\text{Final Score} = \text{round}\!\left(\max(0,\ \text{Play Score}) \times M 
 
 ![Run Complete Results Screen](docs/screenshots/results.png)
 
-> For the full specification, `GR01`–`GR13` rule mapping, architectural design decisions, and verification checklist, see [docs/plan.md](docs/plan.md).
+> For the full specification, `GR01`–`GR13` rule implementations, and verification checklist, see [docs/plan.md](docs/plan.md).
 
 ---
 
@@ -67,7 +67,7 @@ matching-game/
 ├── data/
 │   └── leaderboard.csv # Persistent leaderboard
 ├── docs/
-│   ├── plan.md         # Rules, scoring details, design decisions, verification checklist
+│   ├── plan.md         # Rules, scoring details, and verification checklist
 │   ├── screenshots/    # Application screenshots
 │   └── uml_class_diagram_mermaid.md
 ├── src/

@@ -96,21 +96,21 @@ The application consists of **5 main screens**:
 
 ## 3. Game Rules (`GR01`–`GR13`)
 
-| Rule | Implemented Behavior |
-|---|---|
-| GR01 | All cards start face-down (`CardState.HIDDEN`). |
-| GR02 | At most two unmatched cards may be revealed at once. |
-| GR03 | Clicking the same revealed card twice in one attempt is ignored. |
-| GR04 | Already matched cards cannot be selected again. |
-| GR05 | Matching pairs stay visible (`CardState.MATCHED`). |
-| GR06 | Non-matching pairs automatically flip back after an `850 ms` delay. |
-| GR07 | Additional card clicks are locked while a mismatch hide timer is pending. |
-| GR08 | `attempts` increments by `1` only after two valid cards are compared. |
-| GR09 | The game ends automatically when all pairs are matched. |
-| GR10 | **Restart** cancels pending timers, reshuffles the board, and resets score, streak, attempts, tracker, and timer. |
-| GR11 | Only completed games are written to `data/leaderboard.csv`. |
-| GR12 | Further gameplay actions are blocked once `is_won` is `True`. |
-| GR13 | The elapsed timer starts strictly on the first valid card flip. |
+| Rule | Expected Behavior | How It Is Handled |
+|---|---|---|
+| GR01 | All cards start face-down. | `Card.__init__()` defaults `card_state` to `CardState.HIDDEN`, and `generate_board()` creates two distinct `Card` instances per pair before shuffling with `random.shuffle()` and reshaping with NumPy. |
+| GR02 | At most two unmatched cards may be revealed at once. | `MemoryGame.flip_card()` returns `False` immediately when `len(self.revealed_cards) > 1`. |
+| GR03 | Do not accept the same card twice in one attempt. | `MemoryGame.flip_card()` ignores cards whose state is already `CardState.REVEALED`, and `check_cards()` includes a `card_1 is card_2` early-return guard. |
+| GR04 | Previously matched cards cannot be selected again. | `MemoryGame.flip_card()` ignores cards in `CardState.MATCHED`; `GameView._render_card()` and `_on_card_hover()` also disable hover highlights and reset the cursor to `arrow`. |
+| GR05 | Matching cards remain visible. | When `card_1.number == card_2.number`, `check_cards()` sets both cards and their `cards_tracker` entry to `CardState.MATCHED`, and `GameView` keeps their front images displayed with a green border. |
+| GR06 | Non-matching cards hide automatically after a short delay. | On a mismatch, `GameView._on_card_click()` schedules `self.after(850, _resolve_mismatch)`, which calls `game.check_cards()` to set both cards back to `CardState.HIDDEN` and re-renders the board. |
+| GR07 | Prevent additional selections while a mismatch is waiting to hide. | While `self._mismatch_after_id is not None`, `GameView._on_card_click()` and `_on_card_hover()` return early, locking all card clicks until `_resolve_mismatch()` finishes. |
+| GR08 | Count one attempt only after two valid cards are selected. | `self.attempts += 1` executes only inside `MemoryGame.check_cards()`, after two distinct valid cards have been compared. |
+| GR09 | The game ends when all pairs are matched. | `MemoryGame.match_cards()` increments `matched_pairs`; when it equals `difficulty.pairs`, it sets `is_won = True` and records `end_time = time.monotonic()`. `GameView` then transitions to `ResultsView`. |
+| GR10 | Restart resets the board, timer, score, and attempts. | `GameView._on_restart()` calls `_cancel_timers()` first, then calls `game.reset()` (reshuffles a new board and clears `attempts`, `streak`, `score`, `matched_pairs`, `is_won`, `revealed_cards`, `cards_tracker`, `start_time`, and `end_time`) and rebuilds the grid widgets. |
+| GR11 | Only completed games are recorded in the leaderboard. | `MemoryGame.build_entry()` returns `None` unless `self.is_won` is `True`, and `write_player_run()` is called only inside `ResultsView._save_once()` after a win. |
+| GR12 | Do not accept further gameplay actions after completion. | `flip_card()`, `check_cards()`, `_on_card_click()`, `_on_card_hover()`, and `_tick_timer()` all exit early once `self.is_won` is `True`. |
+| GR13 | The timer starts on the first card click. | `start_time` initializes to `None` (`elapsed_time` returns `0.0`). On the first valid `flip_card()`, `start_time` is set once to `time.monotonic()`, and `GameView._start_timer_loop()` begins ticking the HUD every `200 ms`. |
 
 ---
 
@@ -161,51 +161,7 @@ $$\text{Final Score} = \text{round}\!\left(\max(0,\ \text{Play Score}) \times M 
 
 ---
 
-## 6. Design Decisions
-
-Below are the key architectural trade-offs documented for the project.
-
-### 1. Card State Representation
-
-| Option | Pros | Cons |
-|---|---|---|
-| **A. `CardState` Enum** (`HIDDEN`, `REVEALED`, `MATCHED`) *(Chosen)* | Makes impossible states unrepresentable; readable conditionals and clear tracker mapping. | Slightly more boilerplate than raw booleans. |
-| B. Two booleans (`is_revealed`, `is_matched`) | Minimal setup and familiar to beginners. | Permits invalid combinations (e.g., `is_matched=True, is_revealed=False`) that require defensive checks. |
-
-**Choice:** `CardState(Enum)` guarantees every card is in exactly one valid state at all times and doubles cleanly as the value type for `MemoryGame.cards_tracker`.
-
-### 2. How the GUI Learns of Changes
-
-| Option | Pros | Cons |
-|---|---|---|
-| **A. View-driven refresh after core calls** *(Chosen)* | Simple, deterministic control flow with zero hidden side effects; easy to trace and keep `core` decoupled from Tkinter. | The view must remember to call `_refresh_*()` after each mutation. |
-| B. Observer / event callback pattern | Automatically pushes updates to multiple subscribers. | Adds indirection and callback lifecycle management for a single-view game with one controller. |
-
-**Choice:** View-driven refresh keeps `MemoryGame` pure and straightforward to test in both the CLI and GUI without introducing unnecessary observer boilerplate.
-
-### 3. How to Verify Random Shuffling
-
-| Option | Pros | Cons |
-|---|---|---|
-| **A. Scripted invariant + distribution checks** *(Chosen)* | Proves every generated board contains exact duplicate pairs, no shared `Card` object references, and non-identical orderings across repeated runs. | Requires running a short check script rather than eyeballing one board. |
-| B. Single-run visual inspection | Fast to check once during manual play. | Cannot distinguish a true shuffle from a fixed order or detect subtle aliasing/bias bugs. |
-
-**Choice:** Repeatedly call `generate_board(difficulty)` in code to verify exact pair counts, unique `Card` instances (`id(card)`), and differing card layouts across runs.
-
----
-
-## 7. Manual & Scripted Verification Checklist
-
-- **Input validation:** Blank names, whitespace-only names, and special characters are rejected with inline errors; existing names are detected case-insensitively.
-- **Gameplay rules (`GR01`–`GR13`):** Verify timer stays at `00:00` until the first click, clicking the same card twice is ignored, matched cards stay locked, extra clicks are ignored during the mismatch pause, and completing the last pair transitions cleanly to Results.
-- **Timer cancellation:** Click **Restart**, **Back**, and **Main Menu** during an active mismatch delay and confirm no stale flip-back or crash occurs.
-- **Leaderboard persistence:** Confirm completed runs survive app restarts, incomplete/restarted runs are never written, and deleting or corrupting `data/leaderboard.csv` recovers cleanly without crashing.
-- **Shuffle check:** Verify repeated calls to `generate_board()` produce exact pairs, distinct `Card` object instances, and varied layouts.
-- **Name field reset:** Confirm navigating from **Home**, clicking **Back** during a game, or clicking **Change Difficulty** on Results clears the player name input, while **Play Again** preserves it.
-
----
-
-## 8. Project Structure (`src/` Layout)
+## 7. Project Structure (`src/` Layout)
 
 To keep the core logic executable and testable independently of Tkinter:
 
