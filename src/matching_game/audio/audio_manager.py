@@ -26,6 +26,11 @@ class AudioManager:
 
     BGM_VOLUME = 0.35
     SFX_VOLUME = 0.65
+    # Start just after leading silence and fade out before the track's 22s album fade
+    BGM_LOOP_START_S = 0.5
+    BGM_FADE_OUT_AT_MS = 258_000
+    BGM_FADE_OUT_MS = 3_000
+    BGM_FADE_IN_MS = 2_500
 
     def __init__(self, muted: bool = False) -> None:
         """Initialize the audio manager and safely set up the pygame mixer."""
@@ -35,6 +40,8 @@ class AudioManager:
         self._sounds: dict[str, object] = {}
         self._bgm_loaded = False
         self._bgm_started = False
+        self._bgm_loop = True
+        self._bgm_fading_out = False
         self._available = False
         self._init_audio()
 
@@ -99,19 +106,44 @@ class AudioManager:
         except self._pygame_error as exc:
             logger.warning("Failed to load BGM '%s': %s", bgm_path.name, exc)
 
-    def play_bgm(self, loop: bool = True) -> None:
+    def play_bgm(self, loop: bool = True, fade_ms: int = 0) -> None:
         """Start playing background music, pausing immediately if currently muted."""
         if not self._available or self._mixer is None or not self._bgm_loaded:
             return
         try:
-            loops = -1 if loop else 0
-            self._mixer.music.play(loops=loops)
-            self._bgm_started = True
+            self._bgm_loop = loop
+            self._bgm_fading_out = False
             self._mixer.music.set_volume(0.0 if self.muted else self.BGM_VOLUME)
+            self._mixer.music.play(
+                loops=0, start=self.BGM_LOOP_START_S, fade_ms=fade_ms
+            )
+            self._bgm_started = True
             if self.muted:
                 self._mixer.music.pause()
         except self._pygame_error as exc:
             logger.warning("Failed to play BGM: %s", exc)
+
+    def update(self) -> None:
+        """Poll BGM playback to fade out early and fade back in on each loop."""
+        if (
+            self.muted
+            or not self._available
+            or self._mixer is None
+            or not self._bgm_started
+            or not self._bgm_loop
+        ):
+            return
+        try:
+            if not self._mixer.music.get_busy():
+                self.play_bgm(loop=True, fade_ms=self.BGM_FADE_IN_MS)
+            elif (
+                not self._bgm_fading_out
+                and self._mixer.music.get_pos() >= self.BGM_FADE_OUT_AT_MS
+            ):
+                self._bgm_fading_out = True
+                self._mixer.music.fadeout(self.BGM_FADE_OUT_MS)
+        except self._pygame_error as exc:
+            logger.warning("Failed to update BGM loop: %s", exc)
 
     def stop_bgm(self) -> None:
         """Stop background music playback and reset the started flag."""
@@ -120,6 +152,7 @@ class AudioManager:
         try:
             self._mixer.music.stop()
             self._bgm_started = False
+            self._bgm_fading_out = False
         except self._pygame_error as exc:
             logger.warning("Failed to stop BGM: %s", exc)
 
@@ -147,10 +180,10 @@ class AudioManager:
                 self._mixer.stop()
             else:
                 self._mixer.music.set_volume(self.BGM_VOLUME)
-                if self._bgm_started:
+                if self._bgm_started and self._mixer.music.get_busy():
                     self._mixer.music.unpause()
                 elif self._bgm_loaded:
-                    self.play_bgm(loop=True)
+                    self.play_bgm(loop=True, fade_ms=self.BGM_FADE_IN_MS)
         except self._pygame_error as exc:
             logger.warning("Failed to update mute state: %s", exc)
 
@@ -174,3 +207,4 @@ class AudioManager:
             self._sounds.clear()
             self._bgm_loaded = False
             self._bgm_started = False
+            self._bgm_fading_out = False

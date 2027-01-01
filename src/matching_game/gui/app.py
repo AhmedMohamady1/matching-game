@@ -34,12 +34,19 @@ class App(tk.Tk):
         self._current_view: tk.Frame | None = None
         self._last_player_name: str = ""
         self._last_difficulty: Difficulty = Difficulty.EASY
+        self._audio_poll_id: str | None = None
 
         self._build_shell()
         self.protocol("WM_DELETE_WINDOW", self.exit_app)
 
         self.audio.play_bgm(loop=True)
+        self._poll_audio()
         self.show_home()
+
+    def _poll_audio(self) -> None:
+        """Periodically update the audio manager so BGM loops smoothly."""
+        self.audio.update()
+        self._audio_poll_id = self.after(250, self._poll_audio)
 
     def _center_window(self, width: int, height: int) -> None:
         """Center the window on the primary display at the given dimensions."""
@@ -231,6 +238,12 @@ class App(tk.Tk):
 
     def exit_app(self) -> None:
         """Clean up active timers/bindings, shut down audio, and close the window."""
+        if self._audio_poll_id is not None:
+            try:
+                self.after_cancel(self._audio_poll_id)
+            except tk.TclError:
+                pass
+            self._audio_poll_id = None
         if self._current_view is not None:
             cleanup = getattr(self._current_view, "cleanup", None)
             if callable(cleanup):

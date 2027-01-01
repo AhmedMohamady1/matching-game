@@ -12,5 +12,5 @@ wheels/
 # Other docs
 docs/*
 !docs/plan.md
-!docs/uml-diagram.png
 !docs/screenshots
+docs/uml_class_diagram_mermaid.md
